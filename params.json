@@ -1,0 +1,122 @@
+{
+  "_lisez_moi": "Hypothèses du modèle de coûts. central = valeur retenue, bas/haut = fourchette testée en sensibilité. 'source' = d'où vient le chiffre ; 'hypothese_equipe' = pas de source publique, choix à défendre. Valide au 30/11/2026.",
+  "horizon_ans": {
+    "central": 3,
+    "bas": 1,
+    "haut": 5,
+    "unite": "ans",
+    "source": "choix d'équipe : durée de vie raisonnable d'un détecteur avant refonte"
+  },
+  "inscriptions_par_an": {
+    "central": 840000,
+    "bas": 200000,
+    "haut": 1500000,
+    "unite": "inscriptions en ligne / an",
+    "source": "ordre de grandeur d'une néobanque en France : ~70 000 nouveaux clients/mois annoncés par Revolut France (francetransactions.com, 2025), non vérifié sur un rapport officiel"
+  },
+  "taux_tentative_fraude": {
+    "central": 0.022,
+    "bas": 0.01,
+    "haut": 0.03,
+    "unite": "part des inscriptions",
+    "source": "Sumsub Identity Fraud Report 2025-2026 : taux de fraude d'identité 2,2 % en 2025 (2,6 % en 2024), via résumés secondaires"
+  },
+  "part_deepfake_dans_fraude": {
+    "central": 0.065,
+    "bas": 0.05,
+    "haut": 0.1,
+    "unite": "part des tentatives de fraude",
+    "source": "Signicat : ~6,5 % des tentatives de fraude détectées sont des deepfakes ; estimations sectorielles 5-10 % sur l'eIDV B2C en 2025"
+  },
+  "part_deepfakes_qui_passent_kyc_actuel": {
+    "central": 0.3,
+    "bas": 0.1,
+    "haut": 0.6,
+    "unite": "part des deepfakes",
+    "source": "hypothese_equipe : aucune donnée publique ; c'est l'incertitude principale à faire valider par le décideur"
+  },
+  "perte_par_compte_frauduleux": {
+    "central": 1500,
+    "bas": 300,
+    "haut": 13000,
+    "unite": "EUR",
+    "source": "bas : comptes de dépôt 250-400 USD ; haut : ~13 000 USD de perte par identité synthétique (Equifax, janv. 2026, via biia.com) ; central = hypothese_equipe (compte courant utilisé comme compte rebond)"
+  },
+  "cout_revue_manuelle": {
+    "central": 24,
+    "bas": 10,
+    "haut": 40,
+    "unite": "EUR / dossier",
+    "source": "26 USD par revue KYC particulier faite en interne (enquête KYC citée par GBG / Corporate Compliance Insights 2023)"
+  },
+  "abandon_client_legitime_signale": {
+    "central": 0.15,
+    "bas": 0.05,
+    "haut": 0.3,
+    "unite": "part des clients légitimes envoyés en revue",
+    "source": "hypothese_equipe : friction d'une vérification supplémentaire"
+  },
+  "valeur_client": {
+    "central": 150,
+    "bas": 50,
+    "haut": 400,
+    "unite": "EUR de marge perdue par client qui abandonne",
+    "source": "hypothese_equipe"
+  },
+  "taux_faux_positifs_vise": {
+    "central": 0.001,
+    "bas": 0.0005,
+    "haut": 0.01,
+    "unite": "part des inscriptions légitimes envoyées en revue",
+    "source": "choix de la direction (budget de revue) ; 0,1 % retenu après l'analyse de sensibilité du 01/12/2026 (1 % initialement, voir journal du rapport)"
+  },
+  "detecteur_cout_ponctuel": {
+    "central": 60000,
+    "bas": 30000,
+    "haut": 120000,
+    "unite": "EUR",
+    "source": "hypothese_equipe : 2 personnes x 3 mois (data + intégration)"
+  },
+  "detecteur_cout_recurrent": {
+    "central": 25000,
+    "bas": 10000,
+    "haut": 50000,
+    "unite": "EUR / an",
+    "source": "hypothese_equipe : infra CPU, supervision, ré-entraînement trimestriel"
+  },
+  "conformite_ponctuel": {
+    "central": 20000,
+    "bas": 10000,
+    "haut": 40000,
+    "unite": "EUR",
+    "source": "hypothese_equipe : AIPD (RGPD art. 35), documentation, revue juridique"
+  },
+  "conformite_recurrent": {
+    "central": 10000,
+    "bas": 5000,
+    "haut": 20000,
+    "unite": "EUR / an",
+    "source": "hypothese_equipe : audit annuel, mise à jour de l'AIPD"
+  },
+  "fournisseur_prix_par_controle": {
+    "central": 0.8,
+    "bas": 0.3,
+    "haut": 2.0,
+    "unite": "EUR / inscription",
+    "source": "tarifs KYC « de quelques centimes à ~7 USD par contrôle » (GBG) ; central = hypothese_equipe pour une brique anti-deepfake"
+  },
+  "fournisseur_taux_detection": {
+    "central": 0.85,
+    "bas": 0.6,
+    "haut": 0.95,
+    "unite": "part des deepfakes détectés",
+    "source": "hypothese_equipe : performance annoncée non vérifiable"
+  },
+  "fournisseur_taux_faux_positifs": {
+    "central": 0.01,
+    "bas": 0.005,
+    "haut": 0.03,
+    "unite": "part des légitimes",
+    "source": "hypothese_equipe"
+  }
+}

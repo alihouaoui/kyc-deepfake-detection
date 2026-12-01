@@ -1,0 +1,16 @@
+# données : visages de personnes réelles -> jamais versées (RGPD)
+dataset/
+*.zip
+# environnement et poids
+.venv/
+__pycache__/
+*.pt
+classes.json
+# dérivés lourds de l'extraction (régénérables avec src/extract.py)
+results/features_*.npz
+*.log
+.DS_Store
+# secrets
+.env
+kaggle.json
+access_token

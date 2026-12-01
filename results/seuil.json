@@ -1,0 +1,6 @@
+{
+ "seuil_max_publics": 0.9999046696424484,
+ "fpr_vise": 0.001,
+ "calcule_sur": "4 000 images de test (2 000 réelles)",
+ "note": "seuil tel que 0,1 % des images réelles du test dépassent le score"
+}

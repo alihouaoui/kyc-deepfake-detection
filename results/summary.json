@@ -1,0 +1,119 @@
+{
+ "protocole": "inconnu",
+ "reco": "max_publics",
+ "monte_carlo": {
+  "p_gain_positif": 0.9748,
+  "p5": 105588.03510126873,
+  "mediane": 1844195.1728550214,
+  "p95": 7437842.28413848,
+  "tpr_bornes": [
+   0.4046,
+   0.5716
+  ]
+ },
+ "horizon_ans": 3,
+ "deepfakes_par_an": 1201.2,
+ "deepfakes_qui_passent_par_an": 360.36,
+ "gain_central_B": 424833.9923199997,
+ "perte_seuil_rentabilite": 650.0,
+ "options": [
+  {
+   "option": "A. Ne rien faire",
+   "variante": "-",
+   "tpr": 0.0,
+   "ponctuel": 0.0,
+   "recurrent": 0.0,
+   "revues": 0.0,
+   "friction": 0.0,
+   "pertes": 540540.0,
+   "detectes_an": 0.0,
+   "revues_an": 0.0,
+   "total_horizon": 1621620.0,
+   "gain_vs_inaction": 0.0
+  },
+  {
+   "option": "B. Détecteur + revue",
+   "variante": "notre modèle v1 (pré-enregistré)",
+   "tpr": 0.0095,
+   "ponctuel": 80000.0,
+   "recurrent": 35000.0,
+   "revues": 19798.642079999998,
+   "friction": 18484.2,
+   "pertes": 535404.87,
+   "detectes_an": 3.42342,
+   "revues_an": 824.94342,
+   "total_horizon": 1906063.13624,
+   "gain_vs_inaction": -284443.1362399999
+  },
+  {
+   "option": "B. Détecteur + revue",
+   "variante": "notre modèle v2 (combinaison)",
+   "tpr": 0.007,
+   "ponctuel": 80000.0,
+   "recurrent": 35000.0,
+   "revues": 19777.02048,
+   "friction": 18484.2,
+   "pertes": 536756.2200000001,
+   "detectes_an": 2.52252,
+   "revues_an": 824.04252,
+   "total_horizon": 1910052.3214400003,
+   "gain_vs_inaction": -288432.3214400003
+  },
+  {
+   "option": "B. Détecteur + revue",
+   "variante": "2 détecteurs publics combinés",
+   "tpr": 0.454,
+   "ponctuel": 80000.0,
+   "recurrent": 35000.0,
+   "revues": 23642.96256,
+   "friction": 18484.2,
+   "pertes": 295134.84,
+   "detectes_an": 163.60344,
+   "revues_an": 985.12344,
+   "total_horizon": 1196786.0076800003,
+   "gain_vs_inaction": 424833.9923199997
+  },
+  {
+   "option": "B. Détecteur + revue",
+   "variante": "détecteur public tel quel",
+   "tpr": 0.14150000000000001,
+   "ponctuel": 80000.0,
+   "recurrent": 35000.0,
+   "revues": 20940.26256,
+   "friction": 18484.2,
+   "pertes": 464053.58999999997,
+   "detectes_an": 50.99094000000001,
+   "revues_an": 872.51094,
+   "total_horizon": 1695434.15768,
+   "gain_vs_inaction": -73814.15767999995
+  },
+  {
+   "option": "B. Détecteur + revue",
+   "variante": "référence sans deep learning (FFT)",
+   "tpr": 0.0007058823529411764,
+   "ponctuel": 80000.0,
+   "recurrent": 35000.0,
+   "revues": 19722.58492235294,
+   "friction": 18484.2,
+   "pertes": 540158.4423529413,
+   "detectes_an": 0.25437176470588235,
+   "revues_an": 821.7743717647058,
+   "total_horizon": 1920095.6818258828,
+   "gain_vs_inaction": -298475.68182588276
+  },
+  {
+   "option": "C. Fournisseur externe",
+   "variante": "hypothèse fournisseur",
+   "tpr": 0.85,
+   "ponctuel": 10000.0,
+   "recurrent": 682000.0,
+   "revues": 204516.14400000003,
+   "friction": 184842.0,
+   "pertes": 81081.00000000004,
+   "detectes_an": 306.306,
+   "revues_an": 8521.506000000001,
+   "total_horizon": 3467317.432,
+   "gain_vs_inaction": -1845697.432
+  }
+ ]
+}

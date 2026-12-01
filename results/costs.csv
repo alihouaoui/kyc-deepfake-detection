@@ -1,0 +1,8 @@
+option,variante,tpr,ponctuel,recurrent,revues,friction,pertes,detectes_an,revues_an,total_horizon,gain_vs_inaction
+A. Ne rien faire,-,0,0,0,0,0,540540,0,0,1621620,0
+B. Détecteur + revue,notre modèle v1 (pré-enregistré),0,80000,35000,19799,18484,535405,3,825,1906063,-284443
+B. Détecteur + revue,notre modèle v2 (combinaison),0,80000,35000,19777,18484,536756,3,824,1910052,-288432
+B. Détecteur + revue,2 détecteurs publics combinés,0,80000,35000,23643,18484,295135,164,985,1196786,424834
+B. Détecteur + revue,détecteur public tel quel,0,80000,35000,20940,18484,464054,51,873,1695434,-73814
+B. Détecteur + revue,référence sans deep learning (FFT),0,80000,35000,19723,18484,540158,0,822,1920096,-298476
+C. Fournisseur externe,hypothèse fournisseur,1,10000,682000,204516,184842,81081,306,8522,3467317,-1845697

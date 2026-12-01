@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur — coût des faux visages à l'inscription en ligne</title>
+<style>
+  :root { --bg:#f6f5f2; --panel:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e4e2dc;
+    --a:#b3261e; --b:#2b4acb; --c:#7a5a00; --good:#1f7a4d; --bad:#b3261e;
+    --s1:#2b4acb; --s2:#e08a00; --s3:#8a5cc2; --s4:#b3261e; --s5:#8c8c94; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151517; --panel:#1e1e21; --ink:#ececef; --muted:#9a9aa2; --line:#2e2e33;
+    --a:#f08a80; --b:#8ea2ff; --c:#e2c46a; --good:#5cc98e; --bad:#f08a80;
+    --s1:#8ea2ff; --s2:#f2b552; --s3:#b99ae6; --s4:#f08a80; --s5:#77777f; } }
+  * { box-sizing:border-box } body { margin:0; font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink) }
+  main { max-width:1180px; margin:0 auto; padding:32px 24px 64px }
+  nav a { color:var(--muted); margin-right:16px; text-decoration:none } nav a.on { color:var(--ink); font-weight:600 }
+  h1 { font-size:24px; margin:16px 0 4px } .sub { color:var(--muted); margin:0 0 24px; max-width:820px }
+  .layout { display:grid; grid-template-columns: 340px 1fr; gap:24px } @media (max-width:900px){ .layout{grid-template-columns:1fr} }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px }
+  .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px }
+  .ctl { margin-bottom:14px } .ctl label { display:flex; justify-content:space-between; gap:8px; font-weight:500 }
+  .ctl label output { font-variant-numeric:tabular-nums; color:var(--b); font-weight:600 }
+  .ctl input[type=range] { width:100% } .ctl small { color:var(--muted); display:block; font-size:11.5px; line-height:1.35 }
+  select { width:100%; padding:6px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink) }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:18px } @media (max-width:700px){ .kpis{grid-template-columns:1fr} }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px }
+  .kpi .t { color:var(--muted); font-size:12.5px } .kpi .v { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px }
+  .kpi .d { font-size:12.5px; margin-top:2px } .good{color:var(--good)} .bad{color:var(--bad)}
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums } th,td { padding:8px 6px; text-align:right; border-bottom:1px solid var(--line) }
+  th:first-child, td:first-child { text-align:left } th { color:var(--muted); font-weight:500; font-size:12px }
+  .bars { margin-top:18px } .row { display:grid; grid-template-columns:220px 1fr 110px; gap:10px; align-items:center; margin:8px 0 }
+  .row .name { font-size:13px } .stack { display:flex; height:22px; border-radius:6px; overflow:hidden; background:var(--line) }
+  .stack div { height:100% } .row .tot { text-align:right; font-weight:600; font-variant-numeric:tabular-nums }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; color:var(--muted); font-size:12px; margin-top:8px }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px }
+  .note { color:var(--muted); font-size:12.5px; margin-top:14px } .warn { color:var(--bad); font-weight:500 }
+  .reset { margin-top:6px; padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="/">Démo : vrai ou faux ?</a><a href="/simulateur" class="on">Simulateur de coûts</a></nav>
+  <h1>Combien coûtent les faux visages à l'inscription en ligne ?</h1>
+  <p class="sub">Une banque en ligne vérifie l'identité de ses nouveaux clients par selfie. Certains fraudeurs présentent un visage fabriqué. Faites varier les hypothèses et comparez trois options sur le même horizon. Les performances du détecteur ne sont pas inventées : elles sont mesurées sur nos images de test.</p>
+
+  <div class="layout">
+    <section class="panel" id="controls"><h2>Hypothèses</h2></section>
+    <section>
+      <div class="kpis">
+        <div class="kpi"><div class="t">Coût de l'inaction</div><div class="v" id="k_inaction">–</div><div class="d" id="k_inaction_d"></div></div>
+        <div class="kpi"><div class="t">Gain net du détecteur vs inaction</div><div class="v" id="k_gain">–</div><div class="d" id="k_gain_d"></div></div>
+        <div class="kpi"><div class="t">Faux visages arrêtés / an</div><div class="v" id="k_caught">–</div><div class="d" id="k_caught_d"></div></div>
+      </div>
+      <div class="panel">
+        <h2>Coût total sur l'horizon, par option</h2>
+        <div class="bars" id="bars"></div>
+        <div class="legend">
+          <span><i style="background:var(--s4)"></i>pertes de fraude</span><span><i style="background:var(--s1)"></i>revues manuelles</span>
+          <span><i style="background:var(--s2)"></i>clients perdus</span><span><i style="background:var(--s3)"></i>outil + conformité</span>
+        </div>
+        <table style="margin-top:18px"><thead><tr><th>Option</th><th>Détection</th><th>Revues / an</th><th>Total</th><th>vs inaction</th></tr></thead><tbody id="tbl"></tbody></table>
+        <p class="note" id="note"></p>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const fmt = (x) => (Math.abs(x) >= 1e6 ? (x/1e6).toFixed(2).replace('.', ',') + ' M€' : Math.round(x/1000).toLocaleString('fr-FR') + ' k€');
+const pct = (x) => (x*100).toLocaleString('fr-FR', {maximumFractionDigits: 1}) + ' %';
+const LABELS = {
+  horizon_ans: ["Horizon", v => v + " ans", 1],
+  inscriptions_par_an: ["Inscriptions par an", v => Math.round(v).toLocaleString('fr-FR'), 10000],
+  taux_tentative_fraude: ["Tentatives de fraude", pct, 0.001],
+  part_deepfake_dans_fraude: ["Part de faux visages dans la fraude", pct, 0.005],
+  part_deepfakes_qui_passent_kyc_actuel: ["Faux visages qui passent le contrôle actuel", pct, 0.01],
+  perte_par_compte_frauduleux: ["Perte par compte frauduleux", v => Math.round(v).toLocaleString('fr-FR') + ' €', 50],
+  cout_revue_manuelle: ["Coût d'une revue manuelle", v => v + ' €', 1],
+  taux_faux_positifs_vise: ["Clients honnêtes envoyés en revue", pct, 0.0005],
+  abandon_client_legitime_signale: ["Abandon des clients honnêtes vérifiés", pct, 0.01],
+  valeur_client: ["Valeur d'un client perdu", v => v + ' €', 10],
+  fournisseur_prix_par_controle: ["Fournisseur : prix par contrôle", v => v.toFixed(2).replace('.', ',') + ' €', 0.05],
+  fournisseur_taux_detection: ["Fournisseur : détection annoncée", pct, 0.01],
+};
+let P = {}, RAW = {}, ROC = {};
+const state = { model: "max_publics", proto: "inconnu" };
+
+function ctl(id, html) { const d = document.createElement('div'); d.className = 'ctl'; d.innerHTML = html; $c.appendChild(d); return d; }
+const $c = document.getElementById('controls');
+
+function build() {
+  ctl('m', `<label>Détecteur testé</label><select id="model">
+    <option value="max_publics">2 détecteurs publics combinés (recommandé)</option>
+    <option value="notre_modele">Notre modèle v1 (entraîné par l'équipe)</option>
+    <option value="notre_modele_v2">Notre modèle v2 (combinaison, exploratoire)</option>
+    <option value="dima806">Détecteur public dima806, tel quel</option>
+    <option value="communityforensics">Détecteur public CommunityForensics, tel quel</option>
+    <option value="fft_baseline">Référence sans deep learning (Fourier)</option></select>`);
+  ctl('p', `<label>Scénario</label><select id="proto">
+    <option value="inconnu">Prudent : nos modèles testés sur un type de faux jamais vu</option>
+    <option value="connu">Optimiste : mêmes types de faux qu'à l'entraînement</option></select>
+    <small>Les détecteurs publics donnent le même résultat dans les deux scénarios : on ne connaît pas leurs données d'entraînement.</small>`);
+  document.getElementById('model').onchange = e => { state.model = e.target.value; render(); };
+  document.getElementById('proto').onchange = e => { state.proto = e.target.value; render(); };
+  for (const [k, [lab, f, step]] of Object.entries(LABELS)) {
+    const r = RAW[k]; const min = Math.min(r.bas, r.central) * (k === 'horizon_ans' ? 1 : 0.5); const max = r.haut * (k === 'horizon_ans' ? 1 : 1.5);
+    const src = r.source.startsWith('hypothese_equipe') ? 'Hypothèse d\'équipe' + r.source.replace('hypothese_equipe', '') : 'Source : ' + r.source;
+    const d = ctl(k, `<label>${lab}<output id="o_${k}"></output></label>
+      <input type="range" id="r_${k}" min="${min}" max="${max}" step="${step}" value="${r.central}">
+      <small>${src}</small>`);
+    d.querySelector('input').oninput = e => { P[k] = +e.target.value; render(); };
+  }
+  const b = document.createElement('button'); b.className = 'reset'; b.textContent = 'Revenir aux valeurs centrales';
+  b.onclick = () => { for (const k in LABELS) { P[k] = RAW[k].central; document.getElementById('r_' + k).value = P[k]; } render(); };
+  $c.appendChild(b);
+}
+
+function interp(x, xs, ys) { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) { const t = (x - xs[i-1]) / ((xs[i] - xs[i-1]) || 1); return ys[i-1] + t * (ys[i] - ys[i-1]); } return ys[ys.length-1]; }
+
+function compute() {
+  const p = P, years = p.horizon_ans;
+  const deepfakes = p.inscriptions_par_an * p.taux_tentative_fraude * p.part_deepfake_dans_fraude;
+  const passent = deepfakes * p.part_deepfakes_qui_passent_kyc_actuel;
+  const legit = p.inscriptions_par_an * (1 - p.taux_tentative_fraude);
+  const det = (tpr, fpr, run, oneoff, price) => {
+    const caught = passent * tpr, nrev = legit * fpr + caught;
+    return { tpr, caught, nrev, outil: oneoff + years * (run + price * p.inscriptions_par_an),
+      revues: years * nrev * p.cout_revue_manuelle,
+      friction: years * legit * fpr * p.abandon_client_legitime_signale * p.valeur_client,
+      pertes: years * (passent - caught) * p.perte_par_compte_frauduleux };
+  };
+  const roc = ROC[state.proto + '|' + state.model];
+  const tpr = interp(p.taux_faux_positifs_vise, roc.fpr, roc.tpr);
+  const A = { tpr: 0, caught: 0, nrev: 0, outil: 0, revues: 0, friction: 0, pertes: years * passent * p.perte_par_compte_frauduleux };
+  const B = det(tpr, p.taux_faux_positifs_vise, p.detecteur_cout_recurrent + p.conformite_recurrent, p.detecteur_cout_ponctuel + p.conformite_ponctuel, 0);
+  const C = det(p.fournisseur_taux_detection, p.fournisseur_taux_faux_positifs, p.conformite_recurrent, p.conformite_ponctuel / 2, p.fournisseur_prix_par_controle);
+  for (const o of [A, B, C]) o.total = o.outil + o.revues + o.friction + o.pertes;
+  return { A, B, C, deepfakes, passent };
+}
+
+function render() {
+  for (const [k, [, f]] of Object.entries(LABELS)) document.getElementById('o_' + k).textContent = f(P[k]);
+  const { A, B, C, deepfakes, passent } = compute();
+  const names = { max_publics: '2 publics combinés', notre_modele_v2: 'notre modèle v2', notre_modele: 'notre modèle v1', dima806: 'dima806', communityforensics: 'CommunityForensics', fft_baseline: 'référence Fourier' };
+  document.getElementById('k_inaction').textContent = fmt(A.total);
+  document.getElementById('k_inaction_d').textContent = `${Math.round(passent).toLocaleString('fr-FR')} comptes frauduleux / an sur ${P.horizon_ans} ans`;
+  const g = A.total - B.total, e = document.getElementById('k_gain');
+  e.textContent = (g >= 0 ? '+' : '−') + fmt(Math.abs(g)); e.className = 'v ' + (g >= 0 ? 'good' : 'bad');
+  document.getElementById('k_gain_d').textContent = g >= 0 ? 'le détecteur rapporte plus qu\'il ne coûte' : 'le détecteur coûte plus qu\'il ne rapporte';
+  document.getElementById('k_caught').textContent = Math.round(B.caught).toLocaleString('fr-FR');
+  document.getElementById('k_caught_d').textContent = `sur ${Math.round(passent).toLocaleString('fr-FR')} qui passent aujourd'hui (${pct(B.tpr)})`;
+  const rows = [['A. Ne rien faire', A], ['B. Détecteur (' + names[state.model] + ') + revue', B], ['C. Fournisseur externe', C]];
+  const max = Math.max(...rows.map(r => r[1].total));
+  document.getElementById('bars').innerHTML = rows.map(([n, o]) => `<div class="row"><div class="name">${n}</div>
+    <div class="stack">${[['pertes','--s4'],['revues','--s1'],['friction','--s2'],['outil','--s3']].map(([k, c]) => `<div title="${k} : ${fmt(o[k])}" style="width:${100*o[k]/max}%;background:var(${c})"></div>`).join('')}</div>
+    <div class="tot">${fmt(o.total)}</div></div>`).join('');
+  document.getElementById('tbl').innerHTML = rows.map(([n, o]) => { const d = A.total - o.total;
+    return `<tr><td>${n}</td><td>${pct(o.tpr)}</td><td>${Math.round(o.nrev).toLocaleString('fr-FR')}</td><td>${fmt(o.total)}</td>
+    <td class="${d > 0 ? 'good' : d < 0 ? 'bad' : ''}">${o === A ? '–' : (d >= 0 ? '+' : '−') + fmt(Math.abs(d))}</td></tr>`; }).join('');
+  const fpShare = (B.nrev - B.caught) / B.nrev;
+  document.getElementById('note').innerHTML = `Avec ${pct(P.taux_faux_positifs_vise)} de clients honnêtes envoyés en revue, <b>${pct(fpShare)}</b> des dossiers revus sont des clients honnêtes : les faux visages sont rares (${Math.round(deepfakes).toLocaleString('fr-FR')} tentatives / an sur ${Math.round(P.inscriptions_par_an).toLocaleString('fr-FR')} inscriptions). `
+    + `Les performances de l'option C sont <span class="warn">une hypothèse, pas une mesure</span>.`;
+}
+
+Promise.all([fetch('/params.json').then(r => r.json()), fetch('/results/roc.json').then(r => r.json())]).then(([raw, roc]) => {
+  RAW = raw; ROC = roc;
+  for (const k in raw) if (typeof raw[k] === 'object') P[k] = raw[k].central;
+  build(); render();
+}).catch(e => { document.querySelector('main').insertAdjacentHTML('beforeend', `<p class="warn">Impossible de charger les résultats (${e}). Lancez d'abord src/evaluate.py.</p>`); });
+</script>
+</body>
+</html>

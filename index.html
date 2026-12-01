@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vrai ou faux ? — détecteur de visages générés</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #fff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc;
+    --real: #1f7a4d; --real-bg: #e6f4ec; --fake: #b3261e; --fake-bg: #fbe9e7; --accent: #2b4acb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151517; --panel: #1e1e21; --ink: #ececef; --muted: #9a9aa2; --line: #2e2e33;
+      --real: #5cc98e; --real-bg: #17301f; --fake: #f08a80; --fake-bg: #3a1a18; --accent: #8ea2ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--ink); }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 24px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 8px; }
+  .model { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+  .warn { background: #fff4d6; color: #6a4b00; border: 1px solid #ecd48a; border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 20px; display: none; }
+  @media (prefers-color-scheme: dark) { .warn { background: #3a3014; color: #f2d98a; border-color: #5c4b1c; } }
+  #drop { display: block; border: 2px dashed var(--line); border-radius: 16px; background: var(--panel);
+    padding: 48px 24px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+  #drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+  #drop strong { display: block; font-size: 17px; margin-bottom: 4px; }
+  #drop span { color: var(--muted); }
+  #result { display: none; margin-top: 28px; }
+  .verdict { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 18px 22px;
+    border-radius: 14px; margin-bottom: 20px; }
+  .verdict.real { background: var(--real-bg); color: var(--real); }
+  .verdict.fake { background: var(--fake-bg); color: var(--fake); }
+  .verdict .label { font-size: 34px; font-weight: 700; letter-spacing: .02em; }
+  .verdict .conf { font-size: 15px; }
+  .bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; margin: 6px 0 2px; }
+  .bar > div { height: 100%; background: var(--fake); width: 0; transition: width .4s; }
+  .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  figure img { width: 100%; border-radius: 8px; display: block; }
+  figcaption { color: var(--muted); font-size: 13px; padding: 8px 2px 0; }
+  .legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .legend i { flex: 1; height: 8px; border-radius: 4px;
+    background: linear-gradient(90deg, #00f, #0ff, #ff0, #f00); max-width: 160px; }
+  .err { color: var(--fake); margin-top: 16px; }
+  .spinner { display: none; margin-top: 18px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <nav style="margin-bottom:12px"><a href="/" style="color:var(--ink);font-weight:600;margin-right:16px;text-decoration:none">Démo : vrai ou faux ?</a><a href="/simulateur" style="color:var(--muted);text-decoration:none">Simulateur de coûts</a></nav>
+  <h1>Vrai ou faux ?</h1>
+  <p class="sub">Dépose une photo de visage. Le modèle estime si elle est réelle ou générée par une IA, et montre les zones qui ont pesé dans sa décision.</p>
+
+  <div class="warn" id="warn">Aucun modèle entraîné trouvé (<code>effnet_b0_best.pt</code>) : les réponses sont aléatoires. Lance d'abord <code>train.py --step cnn</code>.</div>
+  <p class="model">Modèle : <code id="model">…</code></p>
+
+  <label id="drop">
+    <input type="file" id="file" accept="image/*" hidden>
+    <strong>Glisse une image ici</strong>
+    <span>ou clique pour en choisir une · JPG, PNG, WebP</span>
+  </label>
+  <div class="spinner" id="spin">Analyse en cours…</div>
+  <div class="err" id="err"></div>
+
+  <section id="result">
+    <div class="verdict" id="verdict">
+      <span class="label" id="label"></span>
+      <span class="conf" id="conf"></span>
+    </div>
+    <div>Probabilité d'image générée</div>
+    <div class="bar"><div id="barfill"></div></div>
+    <div class="scale" id="detail" style="justify-content:flex-start;gap:16px;margin-bottom:4px"></div>
+    <div class="scale"><span>0 % · réelle</span><span>50 %</span><span>100 % · générée</span></div>
+
+    <div class="grid">
+      <figure><img id="orig" alt="Image déposée"><figcaption>Image déposée</figcaption></figure>
+      <figure><img id="heat" alt="Carte de chaleur Grad-CAM">
+        <figcaption>Carte de chaleur (Grad-CAM, détecteur dima806) : zones qui ont le plus poussé vers « faux ».
+          <div class="legend">faible <i></i> fort</div></figcaption></figure>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+fetch("/status").then(r => r.json()).then(s => {
+  if (!s.trained) $("warn").style.display = "block";
+  $("model").textContent = s.model;
+});
+
+const drop = $("drop");
+["dragenter", "dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", ev => ev.dataTransfer.files[0] && send(ev.dataTransfer.files[0]));
+$("file").addEventListener("change", ev => ev.target.files[0] && send(ev.target.files[0]));
+
+async function send(file) {
+  $("err").textContent = ""; $("spin").style.display = "block";
+  $("orig").src = URL.createObjectURL(file);
+  const fd = new FormData(); fd.append("image", file);
+  try {
+    const r = await fetch("/predict", { method: "POST", body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    const fake = d.verdict === "FAUX";
+    const conf = fake ? d.p_fake : 1 - d.p_fake;
+    // au seuil strict, la "confiance" affichée est le score du plus méfiant des deux détecteurs
+    $("verdict").className = "verdict " + (fake ? "fake" : "real");
+    $("label").textContent = fake ? "FAUX → revue humaine" : "VRAI";
+    $("conf").textContent = `score « faux » : ${(d.p_fake * 100).toFixed(2)} %`;
+    $("barfill").style.width = (d.p_fake * 100).toFixed(1) + "%";
+    $("heat").src = d.heatmap;
+    $("detail").textContent = (d.detail ? Object.entries(d.detail).map(([k, v]) => `${k} : ${(v * 100).toFixed(2)} %`).join("   ·   ") : "")
+      + `   ·   seuil d'envoi en revue : ${(d.seuil * 100).toFixed(2)} %`;
+    $("result").style.display = "block";
+  } catch (e) {
+    $("err").textContent = "Erreur : " + e.message;
+  } finally {
+    $("spin").style.display = "none";
+  }
+}
+</script>
+</body>
+</html>
